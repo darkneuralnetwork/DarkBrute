@@ -32,12 +32,12 @@ jobs:
           pyinstaller --onefile --name darkbrute --hidden-import=fastapi --hidden-import=uvicorn --hidden-import=prometheus_client --hidden-import=paramiko --hidden-import=librouteros --hidden-import=onvif darkbrute/cli.py
       - name: Rename Artifact
         run: |
-          mv dist/darkbrute.exe dist/darkbrute-windows-${{ matrix.architecture }}.exe
+          mv dist/darkbrute.exe darkbrute-windows-${{ matrix.architecture }}.exe
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
         with:
           name: windows-${{ matrix.architecture }}
-          path: dist/darkbrute-windows-${{ matrix.architecture }}.exe
+          path: darkbrute-windows-${{ matrix.architecture }}.exe
 
   build-linux-x64:
     runs-on: ubuntu-latest
@@ -60,12 +60,12 @@ jobs:
           pyinstaller --onefile --name darkbrute --hidden-import=fastapi --hidden-import=uvicorn --hidden-import=prometheus_client --hidden-import=paramiko --hidden-import=librouteros --hidden-import=onvif darkbrute/cli.py
       - name: Rename binary for release
         run: |
-          mv dist/darkbrute dist/darkbrute-linux-amd64
+          mv dist/darkbrute darkbrute-linux-amd64
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
         with:
           name: linux-amd64
-          path: dist/darkbrute-linux-amd64
+          path: darkbrute-linux-amd64
 
   release:
     needs: [build-windows, build-linux-x64]
