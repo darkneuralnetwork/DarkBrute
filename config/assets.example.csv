@@ -1,0 +1,5 @@
+id,host,vendor,protocol,port,snapshot_file,management.auth_path,management.scheme
+mk-site-a,10.0.0.2,mikrotik,routeros,8728,./snapshots/mikrotik-site-a.rsc,,
+hw-edge-01,10.0.0.3,huawei,ssh,22,./snapshots/huawei-edge-01.cfg,,
+hik-lobby,10.0.0.50,hikvision,http_digest,80,./snapshots/hikvision-lobby.json,/ISAPI/System/deviceInfo,http
+dahua-nvr,10.0.0.60,dahua,http_digest,80,./snapshots/dahua-nvr-01.json,/cgi-bin/magic,http

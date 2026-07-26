@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DarkBrute</title>
+    <link rel="stylesheet" href="static/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔐 DarkBrute</h1>
+            <p class="subtitle">Real-time proxy routing with live credential bruteforcing and asset security monitoring</p>
+            <div class="page-tabs">
+                <button class="tab active" onclick="showPage('security')">Security</button>
+                <button class="tab" onclick="showPage('proxy')">Proxy</button>
+            </div>
+        </header>
+
+        <div class="status-bar" id="statusBar">
+            <span id="statusText">Loading...</span>
+            <div class="status-actions">
+                <span id="socksBadge" class="badge" title="SOCKS proxy support (PySocks)">SOCKS: ?</span>
+                <button id="refreshBtn" onclick="refreshAll()">🔄 Refresh Data</button>
+            </div>
+        </div>
+
+        <!-- ==================== SECURITY PAGE ==================== -->
+        <div id="securityPage" class="page active">
+            <!-- Security Metrics (NEW) -->
+            <div class="metrics-grid" id="securityMetricsGrid"></div>
+
+            <!-- Bruteforce Control (Enhanced) -->
+            <div class="card span-2">
+                <div class="card-header">
+                    <h2>🔨 Bruteforce</h2>
+                    <div class="card-actions">
+                        <button onclick="startBrute()" id="bruteStartBtn">▶ Start</button>
+                        <button onclick="stopBrute()" id="bruteStopBtn" class="danger" disabled>■ Stop</button>
+                        <button onclick="showBruteConfigModal()" class="ghost">⚙ Config</button>
+                        <button onclick="toggleAutoScroll()" id="autoScrollBtn" class="ghost" title="Auto-scroll live credentials">Auto-scroll: ON</button>
+                    </div>
+                </div>
+                <div class="card-content">
+                    <div id="bruteProgress" class="refresh-progress hidden">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="bruteProgressBar" style="width: 0%"></div>
+                        </div>
+                        <span class="progress-text" id="bruteProgressText">Ready</span>
+                    </div>
+                    <div class="metric-row" id="bruteMetrics">
+                        <div class="metric small"><span class="metric-value" id="bruteAssets">0</span><span class="metric-label">Assets</span></div>
+                        <div class="metric small"><span class="metric-value" id="bruteCreds">0</span><span class="metric-label">Credentials</span></div>
+                        <div class="metric small"><span class="metric-value" id="bruteAttempts">0</span><span class="metric-label">Attempts</span></div>
+                        <div class="metric small"><span class="metric-value" id="bruteAccepted">0</span><span class="metric-label">Accepted</span></div>
+                        <div class="metric small"><span class="metric-value" id="bruteRejected">0</span><span class="metric-label">Rejected</span></div>
+                        <div class="metric small"><span class="metric-value" id="bruteCurrent">-</span><span class="metric-label">Current</span></div>
+                    </div>
+                    <!-- Live Credentials Table (NEW) -->
+                    <div class="live-credentials" id="bruteResults">
+                        <div class="brute-results-header">
+                            <h4>Live Credentials <span id="credCount">0</span></h4>
+                            <div>
+                                <button onclick="exportBruteResults()" class="mini">Export</button>
+                                <button onclick="clearBruteResults()" class="mini">Clear</button>
+                            </div>
+                        </div>
+                        <table class="brute-results-table">
+                            <thead>
+                                <tr>
+                                    <th>Time</th>
+                                    <th>Asset</th>
+                                    <th>Username</th>
+                                    <th>Password</th>
+                                    <th>Protocol</th>
+                                    <th>Status</th>
+                                    <th>Proxy Used</th>
+                                </tr>
+                            </thead>
+                            <tbody id="bruteResultsBody">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Security Findings (NEW) -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>🔍 Security Findings</h2>
+                    <div class="card-actions">
+                        <button onclick="refreshFindings()">↻ Refresh</button>
+                    </div>
+                </div>
+                <div class="card-content">
+                    <div id="findingsSummary" class="metric-row"></div>
+                    <div id="findingsList" class="proxy-list"></div>
+                </div>
+            </div>
+
+            <!-- Risk Score (NEW) -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>📈 Risk Score</h2>
+                </div>
+                <div class="card-content">
+                    <div id="riskChart"></div>
+                    <div id="riskMetrics" class="metric-row"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== PROXY PAGE ==================== -->
+        <div id="proxyPage" class="page">
+            <!-- Live Proxy Pool -->
+            <div class="card span-2">
+                <div class="card-header">
+                    <h2>📊 Live Proxy Pool <span id="poolLiveBadge" class="badge"></span></h2>
+                    <div class="card-actions">
+                        <label class="inline-label">Cap:
+                            <input type="number" id="maxProxies" value="600" min="10" max="10000" step="50">
+                        </label>
+                        <label class="inline-label">Timeout:
+                            <input type="number" id="poolTimeout" value="5" min="1" max="30" step="1">s
+                        </label>
+                        <button onclick="refreshPool()" id="refreshPoolBtn">🔄 Refresh Pool</button>
+                        <button onclick="clearPool()" class="danger">Clear</button>
+                    </div>
+                </div>
+                <div class="card-content">
+                    <div id="refreshProgress" class="refresh-progress hidden"></div>
+                    <div class="metrics-grid" id="metricsGrid"></div>
+                    <div class="metric-row" id="poolMetrics"></div>
+                    <div class="proxy-list" id="poolList"></div>
+                </div>
+            </div>
+
+            <!-- Request Routing -->
+            <div class="card span-2">
+                <div class="card-header">
+                    <h2>🚀 Request Routing</h2>
+                </div>
+                <div class="card-content">
+                    <p class="hint">Route a real HTTP request through the live pool. Fails over to the next proxy automatically.</p>
+                    <div class="form-inline">
+                        <select id="routeMethod">
+                            <option>GET</option>
+                            <option>HEAD</option>
+                            <option>POST</option>
+                        </select>
+                        <input type="text" id="routeUrl" value="http://ip-api.com/json" placeholder="http://example.com">
+                        <label class="inline-label">retries:
+                            <input type="number" id="routeRetries" value="5" min="1" max="50">
+                        </label>
+                        <button onclick="routeTest()" id="routeBtn">Route →</button>
+                    </div>
+                    <div id="routeResult" class="route-result hidden"></div>
+                </div>
+            </div>
+
+            <!-- Free Proxy Sources -->
+            <div class="card span-2">
+                <div class="card-header">
+                    <h2>🌐 Free Proxy Sources</h2>
+                    <div class="card-actions">
+                        <button onclick="showAddSourceModal()">+ Add Source</button>
+                        <button onclick="restoreDefaults()" class="ghost">Restore Defaults</button>
+                    </div>
+                </div>
+                <div class="card-content">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Type</th>
+                                <th>Protocol</th>
+                                <th>Status</th>
+                                <th>Proxies</th>
+                                <th>Last Error</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="sourcesTable"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Proxy File -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>📁 Proxy File</h2>
+                    <div class="card-actions">
+                        <button onclick="showAddProxyModal()">+ Add Proxy</button>
+                        <button onclick="validateFile()">✓ Validate</button>
+                        <button onclick="clearFile()" class="danger">Clear</button>
+                    </div>
+                </div>
+                <div class="card-content">
+                    <div class="metric-row" id="fileMetrics"></div>
+                    <div class="proxy-list" id="fileList"></div>
+                </div>
+            </div>
+
+            <!-- File Pool (validated) -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>✅ File Pool (validated)</h2>
+                    <button onclick="validateFile()">Re-validate</button>
+                </div>
+                <div class="card-content">
+                    <div class="metric-row" id="filePoolMetrics"></div>
+                    <div class="proxy-list" id="filePoolList"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bruteforce Config Modal -->
+        <div class="modal" id="bruteConfigModal">
+            <div class="modal-content" style="max-width: 600px;">
+                <span class="close" onclick="closeModal('bruteConfigModal')">&times;</span>
+                <h3>Bruteforce Configuration</h3>
+                <form id="bruteConfigForm" onsubmit="applyBruteConfig(event)">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="bruteMode">Mode</label>
+                            <select id="bruteMode">
+                                <option value="full">Full</option>
+                                <option value="default">Default</option>
+                                <option value="targeted">Targeted</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="bruteConcurrencySlider">Execution: <span id="bruteConcurrencyLabel">8 parallel</span></label>
+                            <input type="range" id="bruteConcurrencySlider" min="1" max="32" step="1" value="8" class="slider">
+                            <div class="slider-ends"><span>Sequential (1)</span><span>Parallel (32)</span></div>
+                            <input type="hidden" id="bruteConcurrency" value="8">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="brutePerHostMax">Per-Host Max (0 = unlimited)</label>
+                            <input type="number" id="brutePerHostMax" value="0" min="0" max="100000">
+                        </div>
+                        <div class="form-group">
+                            <label for="brutePerHostInterval">Per-Host Interval (s, 0 = none)</label>
+                            <input type="number" id="brutePerHostInterval" value="0" min="0" max="10" step="0.1">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="bruteGlobalRate">Global Rate (req/s)</label>
+                            <input type="number" id="bruteGlobalRate" value="10.0" min="1.0" max="100" step="1.0">
+                        </div>
+                        <div class="form-group">
+                            <label for="bruteProxySources">Proxy Sources</label>
+                            <input type="number" id="bruteProxySources" value="3" min="1" max="10">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="bruteAssetsPath">Assets Path</label>
+                            <input type="text" id="bruteAssetsPath" value="config/assets.yaml">
+                        </div>
+                        <div class="form-group">
+                            <label for="bruteCredentialsPath">Credentials Path</label>
+                            <input type="text" id="bruteCredentialsPath" value="config/curated-credentials.txt">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="bruteVendors">Vendors (comma-separated, optional)</label>
+                        <input type="text" id="bruteVendors" placeholder="e.g., mikrotik,huawei,hikvision">
+                    </div>
+                    <div class="form-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="bruteDryRun">
+                            Dry Run (no actual logins)
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="bruteEnableProxy" checked>
+                            Enable Proxy Routing
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="bruteIncrementalReport" checked>
+                            Incremental Report Writing
+                        </label>
+                    </div>
+                    <button type="submit" class="full">Apply Configuration</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Add Source Modal -->
+        <div class="modal" id="addSourceModal">
+            <div class="modal-content">
+                <span class="close" onclick="closeModal('addSourceModal')">&times;</span>
+                <h3>Add New Proxy Source</h3>
+                <form id="addSourceForm" onsubmit="addSource(event)">
+                    <div class="form-group">
+                        <label for="sourceName">Name</label>
+                        <input type="text" id="sourceName" required placeholder="MyProxySource">
+                    </div>
+                    <div class="form-group">
+                        <label for="sourceUrl">URL</label>
+                        <input type="text" id="sourceUrl" required placeholder="https://example.com/proxies.txt">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="sourceType">Type</label>
+                            <select id="sourceType">
+                                <option value="text">Text (ip:port per line)</option>
+                                <option value="api">API (JSON)</option>
+                                <option value="html">HTML (scrape)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="sourceProtocol">Protocol</label>
+                            <select id="sourceProtocol">
+                                <option value="http">HTTP</option>
+                                <option value="https">HTTPS</option>
+                                <option value="socks5">SOCKS5</option>
+                                <option value="socks4">SOCKS4</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="sourceDescription">Description (optional)</label>
+                        <input type="text" id="sourceDescription" placeholder="What this source provides">
+                    </div>
+                    <button type="submit" class="full">Add Source</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Add Proxy Modal -->
+        <div class="modal" id="addProxyModal">
+            <div class="modal-content">
+                <span class="close" onclick="closeModal('addProxyModal')">&times;</span>
+                <h3>Add Proxy to File</h3>
+                <form id="addProxyForm" onsubmit="addProxy(event)">
+                    <div class="form-group">
+                        <label for="proxyInput">Proxy</label>
+                        <input type="text" id="proxyInput" required placeholder="192.168.1.1:8080  or  socks5://1.2.3.4:1080">
+                    </div>
+                    <button type="submit" class="full">Add Proxy</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Loading Overlay -->
+        <div class="loading-overlay" id="loadingOverlay">
+            <div class="spinner"></div>
+            <p id="loadingText">Working...</p>
+        </div>
+    </div>
+
+    <script src="static/app.js"></script>
+</body>
+</html>

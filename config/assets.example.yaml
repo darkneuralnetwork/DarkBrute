@@ -1,0 +1,33 @@
+# Asset inventory example. Each asset must be within the scope allowlist.
+assets:
+  - id: mk-site-a-core
+    host: 10.0.0.2
+    vendor: mikrotik
+    protocol: routeros
+    port: 8728
+    management:
+      snapshot_file: "./snapshots/mikrotik-site-a.rsc"
+
+  - id: hw-edge-01
+    host: 10.0.0.3
+    vendor: huawei
+    protocol: ssh
+    port: 22
+    management:
+      snapshot_file: "./snapshots/huawei-edge-01.cfg"
+
+  - id: hik-cam-lobby
+    host: 10.0.0.50
+    vendor: hikvision
+    protocol: http_digest
+    port: 80
+    management:
+      snapshot_file: "./snapshots/hikvision-lobby.json"
+
+  - id: dahua-nvr-01
+    host: 10.0.0.60
+    vendor: dahua
+    protocol: http_digest
+    port: 80
+    management:
+      snapshot_file: "./snapshots/dahua-nvr-01.json"

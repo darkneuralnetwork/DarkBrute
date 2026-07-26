@@ -1,0 +1,100 @@
+# Vulnerability catalog — curated subset of known firmware vulnerabilities.
+#
+# This is a LOCAL, OFFLINE catalog. The platform never fetches CVE data from
+# the network at scan time. Operators update this file as a separate offline
+# operation (download from NVD: https://nvd.nist.gov/vuln/data-feeds, or from
+# vendor security advisories) and commit the updated catalog to version
+# control.
+#
+# Schema:
+#   catalog_version: free-form label for the catalog revision
+#   source:          where the catalog came from (for audit)
+#   vulnerabilities:
+#     - id:                 CVE ID or advisory reference
+#       vendor:             one of the platform's vendor names
+#       title:              short description
+#       severity:           info | low | medium | high | critical
+#       affected_versions:  version range expression (see below)
+#       fix_version:        version that resolves the vulnerability (optional)
+#       evidence:           description for the finding evidence field
+#       remediation:        how to fix
+#
+# Version range expressions:
+#   "*"              any version
+#   "5.6.6"           exact version
+#   ">=5.0"           minimum (inclusive)
+#   ">5.0"            minimum (exclusive)
+#   "<5.6.6"          maximum (exclusive)
+#   "<=5.6.6"         maximum (inclusive)
+#   ">=5.0,<5.6.6"   bounded range (both bounds)
+#
+# NOTE: This catalog contains a curated subset for demonstration. It is NOT
+# exhaustive. Operators MUST maintain their own comprehensive catalog from
+# authoritative sources (NVD, vendor PSIRT) for production use.
+
+catalog_version: "2026-07"
+source: "curated internal subset (NVD + vendor PSIRTs)"
+
+vulnerabilities:
+  # ---- MikroTik RouterOS ----
+  - id: CVE-2018-14847
+    vendor: mikrotik
+    title: "Winbox arbitrary file read (credentials exposed)"
+    severity: critical
+    affected_versions: ">=6.29,<6.42.7"
+    fix_version: "6.42.7"
+    evidence: "Winbox protocol allows unauthenticated arbitrary file read; /flash/rw/sys/user.dat accessible"
+    remediation: "Upgrade RouterOS to 6.42.7 or later; disable Winbox on untrusted interfaces."
+
+  - id: CVE-2019-3929
+    vendor: mikrotik
+    title: "Winbox NAND read leads to authentication bypass"
+    severity: critical
+    affected_versions: ">=6.42.7,<6.44"
+    fix_version: "6.44"
+    evidence: "Winbox protocol allows reading NAND contents, enabling authentication bypass"
+    remediation: "Upgrade RouterOS to 6.44 or later."
+
+  # ---- Hikvision ----
+  - id: CVE-2017-7921
+    vendor: hikvision
+    title: "Authentication bypass via crafted HTTP request"
+    severity: critical
+    affected_versions: "<5.4.0"
+    fix_version: "5.4.0"
+    evidence: "ISAPI allows unauthenticated access to user list and configuration via crafted URL parameter"
+    remediation: "Upgrade firmware to V5.4.0 or later; disable UPnP; restrict network exposure."
+
+  - id: CVE-2021-36260
+    vendor: hikvision
+    title: "Command injection via ISAPI web interface"
+    severity: critical
+    affected_versions: "*"
+    evidence: "Unauthenticated command injection in web server; affects many firmware builds across product lines"
+    remediation: "Apply the vendor firmware patch; restrict management interface to trusted networks."
+
+  # ---- Dahua ----
+  - id: CVE-2021-33044
+    vendor: dahua
+    title: "Authentication bypass via crafted NetKeyboard/ONVIF request"
+    severity: critical
+    affected_versions: "*"
+    evidence: "Identity authentication bypass allows unauthenticated access to device functions"
+    remediation: "Apply vendor firmware patch; restrict network exposure."
+
+  - id: CVE-2022-30560
+    vendor: dahua
+    title: "Improper access control in web management"
+    severity: high
+    affected_versions: "*"
+    evidence: "Improper access control allows authenticated users to escalate privileges"
+    remediation: "Apply vendor firmware patch; enforce least-privilege accounts."
+
+  # ---- Huawei ----
+  - id: CVE-2017-17215
+    vendor: huawei
+    title: "HG532 router remote code execution via TR-064"
+    severity: critical
+    affected_versions: "*"
+    evidence: "Unauthenticated RCE via TR-064 implementation in HG532 devices"
+    remediation: "Apply vendor firmware update; disable TR-064 on untrusted interfaces."

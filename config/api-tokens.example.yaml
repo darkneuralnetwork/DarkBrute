@@ -1,0 +1,19 @@
+# API tokens for the DarkBrute HTTP API (`darkbrute serve`).
+#
+# Maps bearer tokens to RBAC roles. Token values are never logged.
+# Store this file with restrictive permissions:  chmod 600
+#
+# Roles:
+#   viewer   — read reports, audit, findings, assets, window, plugins.
+#   auditor  — viewer + trigger config inspection (POST /api/v1/runs/inspection).
+#   approver — auditor + trigger credential validation (POST /api/v1/runs/validation).
+#
+# Generate strong tokens, e.g.: python -c "import secrets; print(secrets.token_urlsafe(32))"
+
+tokens:
+  - token: "REPLACE_WITH_VIEWER_TOKEN"
+    role: viewer
+  - token: "REPLACE_WITH_AUDITOR_TOKEN"
+    role: auditor
+  - token: "REPLACE_WITH_APPROVER_TOKEN"
+    role: approver

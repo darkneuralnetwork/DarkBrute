@@ -1,0 +1,31 @@
+.git/
+.gitignore
+.dockerignore
+
+# Environments
+.env
+.venv
+venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# IDEs
+.vscode/
+.idea/
+
+# Build artifacts
+dist/
+build/
+*.spec
+
+# Project outputs
+reports/
+checkpoints/
+logs/
+*.log

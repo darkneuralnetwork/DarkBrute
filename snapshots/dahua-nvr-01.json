@@ -1,0 +1,4 @@
+{
+  "users": [{"user": "admin", "password": "admin"}],
+  "services": {"telnet": true, "http": true}
+}

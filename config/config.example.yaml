@@ -1,0 +1,64 @@
+# DarkBrute configuration. Copy to config.yaml and edit.
+# All operations additionally require a scope file (--scope).
+
+platform:
+  # Single-host execution only. No proxy/distribution abstractions exist.
+  max_concurrency: 8          # global in-flight asset tasks
+  per_host_concurrency: 1     # one task per host at a time
+  task_timeout_seconds: 60
+  retry:
+    max_attempts: 2
+    backoff_seconds: 5
+
+# Cooperative rate control — protects YOUR devices. NOT evasion.
+rate_limit:
+  global_per_second: 4
+  per_host_min_interval_seconds: 5
+
+# Maintenance windows (local time, HH:MM). Credential validation is
+# blocked outside these windows unless --outside-maintenance-window is set.
+maintenance_window:
+  enabled: false
+  start: "22:00"
+  end: "04:00"
+
+# PRIMARY mode: static config inspection (no login attempts).
+inspection:
+  enabled: true
+  # Where to obtain configs: "api" (live vendor API) or "snapshot" (files).
+  source: snapshot
+  snapshot_dir: "./snapshots"
+
+# OPTIONAL mode: bounded credential validation. Off by default.
+credential_validation:
+  enabled: false              # also requires CLI flags to activate
+  max_attempts_per_host: 3    # low cap to avoid lockouts
+  min_interval_seconds: 5     # per-host cooperative delay
+  dry_run: false              # set true to log what WOULD happen, no logins
+
+reporting:
+  out_dir: "./reports"
+  formats: [json, html]
+
+# Firmware/version vulnerability feed (offline, curated catalog).
+# The platform matches extracted firmware versions against this catalog.
+# Operators update the catalog as a separate offline operation
+# (download from NVD/vendor advisories); the platform never fetches
+# CVE data at scan time.
+vulnerability_feed:
+  catalog_path: "./config/vuln_catalog.example.yaml"
+
+# TLS validation for management API connections.
+# Enables certificate verification for HTTPS management (HTTP-digest, ONVIF).
+# tls_verify: true    # enable certificate verification
+# tls_ca_file: "./certs/device-ca.pem"  # CA bundle path
+# tls_pin_sha256: "ab12..."              # optional certificate pinning
+tls:
+  verify: false
+  ca_file: ""
+  pin_sha256: ""
+
+# Findings database (SQLite).
+# Persisted findings across runs; enables trend tracking and drift detection.
+db:
+  path: "darkbrute-data.db"

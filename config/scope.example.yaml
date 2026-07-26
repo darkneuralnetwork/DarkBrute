@@ -1,0 +1,19 @@
+# Scope file — REQUIRED for every operation. Defines EXACTLY what you are
+# authorized to assess. Every target must be listed here; anything else is
+# rejected. Keep ranges tight.
+#
+# By using this tool you confirm you OWN or have EXPLICIT WRITTEN AUTHORIZATION
+# to assess every target below, during the configured maintenance windows.
+
+name: "Authorized internal IoT audit"
+owner: "Security Engineering"
+authorization: "I confirm I am authorized to assess these assets."
+
+# Hard allowlist. Supports exact hosts and CIDRs. Keep narrow.
+allowlist:
+  - 10.0.0.0/8           # replace with your actual management ranges
+  # - 192.168.1.10
+  # - mgmt-device-01.example.internal
+
+# Vendors expected in this scope (advisory; not enforced as exclusion).
+vendors: [mikrotik, huawei, hikvision, dahua]

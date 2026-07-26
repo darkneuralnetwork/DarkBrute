@@ -1,0 +1,15 @@
+PyYAML>=6.0
+Jinja2>=3.1
+requests>=2.31
+fastapi>=0.100.0
+uvicorn>=0.22.0
+prometheus-client>=0.17.0
+# Optional protocol libraries (imported lazily; install for live inspection):
+# paramiko>=3.4      # SSH inspection for Huawei/others
+# librouteros>=4.0   # MikroTik RouterOS API
+# onvif-zeep>=0.2    # ONVIF for cameras
+# Optional secrets-vault integration (imported lazily):
+# hvac>=2.0          # HashiCorp Vault KV v2 secret references (vault:...)
+# Test only:
+pytest>=7.4
+pytest-asyncio>=0.23

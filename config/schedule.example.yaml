@@ -1,0 +1,44 @@
+# Scheduled-scan configuration for `darkbrute run-scheduled`.
+#
+# Defines cron-like repeating jobs (inspection or, with all safeguards,
+# bounded validation). When `maintenance_window_required: true` (default)
+# and the platform config enables a maintenance window, a job whose fire
+# time falls outside the window is DEFERRED to the next window opening
+# (not skipped silently).
+
+maintenance_window_required: true   # defer out-of-window jobs to the next opening
+
+jobs:
+  # Nightly config inspection (primary, no-login mode) at 02:30 local.
+  - name: nightly-inspection
+    command: inspection
+    inventory: config/assets.yaml
+    management_creds: config/mgmt-creds.yaml   # optional: live API config fetch
+    cadence:
+      daily: "02:30"
+    resume: true
+    checkpoint_file: checkpoints/scheduled-inspection.json
+
+  # Every 6 hours (interval mode).
+  - name: interval-inspection
+    command: inspection
+    inventory: config/assets.yaml
+    cadence:
+      interval_minutes: 360
+
+  # OPTIONAL bounded credential validation — requires the approver role AND
+  # enable: true AND i_am_authorized: true AND a maintenance window. The
+  # same layered safeguards as the CLI/API apply. Commented out by default.
+  #
+  # - name: weekly-validation
+  #   command: validation
+  #   inventory: config/assets.yaml
+  #   credential_list: config/curated-credentials.txt
+  #   enable: true
+  #   i_am_authorized: true
+  #   dry_run: true                  # start with dry-run; remove only when ready
+  #   max_attempts_per_host: 3
+  #   min_interval_seconds: 5
+  #   outside_maintenance_window: false
+  #   cadence:
+  #     daily: "22:30"               # inside a 22:00-04:00 window

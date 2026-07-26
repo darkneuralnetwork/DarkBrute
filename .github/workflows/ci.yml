@@ -1,0 +1,132 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .[test,ssh,mikrotik,camera]
+          pip install black ruff mypy
+      - name: Check code formatting with Black
+        run: black --check --quiet . || echo "Black formatting issues found"
+      - name: Lint with Ruff
+        run: ruff check . || echo "Ruff linting issues found"
+      - name: Type check with mypy
+        run: mypy darkbrute/ || echo "Mypy type issues found"
+      - name: Run tests
+        run: pytest tests/
+
+  sast:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Bandit
+        run: pip install bandit
+      - name: Run Bandit
+        run: bandit -r darkbrute/ -ll -ii || echo "Bandit found issues"
+      - name: Run Semgrep
+        run: |
+          python -m pip install semgrep
+          semgrep scan --config auto --error darkbrute/ || echo "Semgrep found issues"
+
+  build-windows:
+    runs-on: windows-latest
+    strategy:
+      matrix:
+        architecture: [x64, x86]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          architecture: ${{ matrix.architecture }}
+          cache: "pip"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .[ssh,mikrotik,camera]
+          pip install pyinstaller
+      - name: Build Executable
+        run: |
+          pyinstaller --onefile --name darkbrute --hidden-import=fastapi --hidden-import=uvicorn --hidden-import=prometheus_client --hidden-import=paramiko --hidden-import=librouteros --hidden-import=onvif darkbrute/cli.py
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: darkbrute-windows-${{ matrix.architecture }}
+          path: dist/darkbrute.exe
+
+  build-linux-x64:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+      - name: Install dependencies and fpm
+        run: |
+          sudo apt-get update && sudo apt-get install -y ruby ruby-dev rubygems build-essential
+          sudo gem install fpm
+          python -m pip install --upgrade pip
+          pip install -e .[ssh,mikrotik,camera]
+          pip install pyinstaller
+      - name: Build Executable
+        run: |
+          pyinstaller --onefile --name darkbrute --hidden-import=fastapi --hidden-import=uvicorn --hidden-import=prometheus_client --hidden-import=paramiko --hidden-import=librouteros --hidden-import=onvif darkbrute/cli.py
+      - name: Package with FPM (.deb)
+        run: |
+          mkdir -p package_root/usr/bin
+          cp dist/darkbrute package_root/usr/bin/
+          fpm -s dir -t deb -n darkbrute -v 0.9.0 -a amd64 --description "DarkBrute" -C package_root usr/bin/darkbrute
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: darkbrute-linux-x64-deb
+          path: "*.deb"
+
+  build-linux-x86:
+    runs-on: ubuntu-latest
+    container:
+      image: i386/ubuntu:22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies and fpm
+        run: |
+          apt-get update && apt-get install -y python3 python3-pip python3-venv ruby ruby-dev rubygems build-essential
+          gem install fpm
+          python3 -m pip install --upgrade pip
+          pip3 install -e .[ssh,mikrotik,camera]
+          pip3 install pyinstaller
+      - name: Build Executable
+        run: |
+          pyinstaller --onefile --name darkbrute --hidden-import=fastapi --hidden-import=uvicorn --hidden-import=prometheus_client --hidden-import=paramiko --hidden-import=librouteros --hidden-import=onvif darkbrute/cli.py
+      - name: Package with FPM (.deb)
+        run: |
+          mkdir -p package_root/usr/bin
+          cp dist/darkbrute package_root/usr/bin/
+          fpm -s dir -t deb -n darkbrute -v 0.9.0 -a i386 --description "DarkBrute" -C package_root usr/bin/darkbrute
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: darkbrute-linux-x86-deb
+          path: "*.deb"
