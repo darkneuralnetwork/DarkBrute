@@ -7,7 +7,6 @@
 Engineered by [**Team Dark Neural Network (DNN)**](https://darkneuralnetwork.com)
 
 ![Python](https://img.shields.io/badge/Python-3.9+-blue?style=flat-square&logo=python)
-![Local First](https://img.shields.io/badge/Local--First-green?style=flat-square)
 ![CI/CD](https://img.shields.io/badge/CI%2FCD-Automated_Releases-2088FF?style=flat-square&logo=github-actions)
 ![License](https://img.shields.io/badge/License-GPL--3.0-blue?style=flat-square)
 
@@ -140,19 +139,14 @@ darkbrute --scope config/scope.yaml --role auditor run-scheduled --schedule conf
 
 ---
 
-## 📚 Further Documentation
+## 🤝 Contributing
 
-For in-depth guides on specific components, refer to the `docs/` directory:
-- [API Reference](docs/API.md)
-- [Authorization & RBAC](docs/AUTHORIZATION.md)
-- [Proxy & Routing Engine](docs/PROXY.md)
-- [Secrets & Vault Integration](docs/SECRETS.md)
-- [Scheduled Scanning](docs/SCHEDULED.md)
-- [Container Deployment](docs/CONTAINER.md)
-- [Vulnerability Feed](docs/VULN_FEED.md)
+Contributions are welcome.
 
 ## ⚖️ License
-Provided for authorized defensive security assessment. See `LICENSE` for terms.
+
+Released under the **GNU General Public License v3.0**. Use, study, modify, and distribute freely; derivative works stay GPL-3.0. [Full text](LICENSE).
+
 
 ---
 
